@@ -19,3 +19,4 @@ brahmaguard = "brahmaguard.cli:main"
 
 [tool.setuptools.package-data]
 brahmaguard = ["templates/*.html"]
+"brahmaguard.adapters" = ["lab.sh"]

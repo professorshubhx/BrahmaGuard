@@ -3,6 +3,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .adapters import wazuh
 from .compare import compare
 from .pairing import InputError, load_inputs
 from .reports import build_report, publish
@@ -16,7 +17,13 @@ class Parser(argparse.ArgumentParser):
 
 def main(argv=None):
     parser = Parser(prog="brahmaguard", allow_abbrev=False)
-    cmd = parser.add_subparsers(required=True).add_parser(
+    commands = parser.add_subparsers(required=True, dest="command")
+    lab = commands.add_parser("export-wazuh", help="Run isolated heartbeat lab", allow_abbrev=False)
+    lab.add_argument("--profile", required=True, choices=wazuh.PROFILES)
+    lab.add_argument("--fixtures", required=True, type=Path)
+    lab.add_argument("--out", required=True, type=Path)
+    lab.add_argument("--wsl", help="Windows only. WSL distribution with Docker")
+    cmd = commands.add_parser(
         "compare", help="Compare canonical snapshots", allow_abbrev=False)
     for name, help_text in (
         ("manifest", "Expected fixture IDs (JSON)"),
@@ -29,6 +36,10 @@ def main(argv=None):
     cmd.add_argument("--fixtures", type=Path, help="Verify fixture bytes against the manifest")
     args = parser.parse_args(argv)
     try:
+        if args.command == "export-wazuh":
+            wazuh.export(args.profile, args.fixtures, args.out, args.wsl)
+            print(f"Exported Wazuh 4.14.12 {args.profile} snapshot to {args.out}")
+            return 0
         inputs = load_inputs(args.manifest, args.contract, args.baseline,
                              args.candidate, fixtures=args.fixtures)
         assessment = compare(inputs)
@@ -38,7 +49,7 @@ def main(argv=None):
         print(f"INCOMPLETE | {exc}", file=sys.stderr)
         return 3
     except (OSError, UnicodeError):
-        print("INCOMPLETE | Cannot write reports. Check destination and encoding.", file=sys.stderr)
+        print("INCOMPLETE | Cannot write output. Check destination and encoding.", file=sys.stderr)
         return 3
 
     m = assessment.overall

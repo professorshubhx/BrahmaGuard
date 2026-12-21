@@ -1,0 +1,4 @@
+{"id":"hb-00","status":"parsed","fields":{"duration_ms":"0","ready":"false","region":"test","service.name":"billing"}}
+{"id":"hb-01","status":"parsed","fields":{"duration_ms":"5","ready":"true","region":"test","service.name":"catalog"}}
+{"id":"hb-02","status":"parsed","fields":{"duration_ms":"10","ready":"true","region":"test","service.name":"search"}}
+{"id":"hb-03","status":"parsed","fields":{"duration_ms":"15","ready":"true","region":"test","service.name":"mail"}}

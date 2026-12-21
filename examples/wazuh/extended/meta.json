@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "product": "Wazuh",
+  "build": "4.14.12",
+  "configuration": "extended",
+  "mapping": "heartbeat-logtest-v1",
+  "dataset_sha256": "e63af6b6da8d3ae378cbf41719402e29c07037a8f741cd6caf48ecee3ad76e5c",
+  "capture": "logtest / synthetic fixtures",
+  "space": "isolated Docker"
+}

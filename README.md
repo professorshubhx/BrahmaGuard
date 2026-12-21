@@ -48,9 +48,9 @@ On Linux use python3.11 and .venv/bin/python. The pinned dependencies were teste
 
 Run python tools/generate.py with the environment interpreter to overwrite generated examples and schemas. The digest covers exact fixture bytes including LF endings. Runtime checks in src/brahmaguard/models.py additionally enforce ID uniqueness, disjoint declarations and empty fields on nonparsed rows. A row with a changed primitive type is valid evidence. The later comparison engine will assess it against the contract.
 
-## Wazuh lab handoff
+## Wazuh 4.14.12 lab
 
-No Wazuh build has been verified. Before claiming compatibility, record the exact lab build, space, configurations and export method. Process the same benign heartbeat fixtures on each side. Confirm each ID can be matched and the original types including zero and false are observable. Record unavailable results explicitly when evidence is missing. Check the mapping against both original exports. Store private lab material outside version control in local/. Do not put real events in examples/.
+See the [export and replay guide](docs/wazuh.md) for the isolated Docker workflow and real manager snapshots from synthetic heartbeats. The two decoder configurations were tested on one build. Cross-version upgrades remain unverified.
 
 ## Phase 2 input API
 
