@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "product": "Wazuh",
+  "build": "demo",
+  "configuration": "review",
+  "mapping": "heartbeat-v1",
+  "dataset_sha256": "432e0afe09852a8ebe170850c49ba8f65f37c806428658106bf0ddb63f6f7156",
+  "capture": "synthetic",
+  "space": "lab"
+}

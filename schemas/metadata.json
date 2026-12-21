@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema",
+      "type": "integer"
+    },
+    "product": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Product",
+      "type": "string"
+    },
+    "build": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Build",
+      "type": "string"
+    },
+    "configuration": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Configuration",
+      "type": "string"
+    },
+    "mapping": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Mapping",
+      "type": "string"
+    },
+    "dataset_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Dataset Sha256",
+      "type": "string"
+    },
+    "capture": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Capture",
+      "type": "string"
+    },
+    "space": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Space",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "product",
+    "build",
+    "configuration",
+    "mapping",
+    "dataset_sha256",
+    "capture",
+    "space"
+  ],
+  "title": "Metadata",
+  "type": "object"
+}

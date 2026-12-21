@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "Fixture": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 160,
+          "pattern": "\\S",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source"
+      ],
+      "title": "Fixture",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema",
+      "type": "integer"
+    },
+    "dataset_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Dataset Sha256",
+      "type": "string"
+    },
+    "fixtures": {
+      "items": {
+        "$ref": "#/$defs/Fixture"
+      },
+      "maxItems": 10000,
+      "minItems": 1,
+      "title": "Fixtures",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "dataset_sha256",
+    "fixtures"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "sources": {
+    "heartbeat": {
+      "owner": "Platform team",
+      "required": {
+        "service.name": "string",
+        "duration_ms": "integer",
+        "ready": "boolean"
+      },
+      "optional": {
+        "region": "string"
+      }
+    }
+  }
+}

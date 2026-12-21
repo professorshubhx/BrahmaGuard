@@ -1,0 +1,55 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "parsed",
+        "unparsed",
+        "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "fields": {
+      "patternProperties": {
+        "\\S": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "propertyNames": {
+        "maxLength": 160
+      },
+      "title": "Fields",
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "status",
+    "fields"
+  ],
+  "title": "Result",
+  "type": "object"
+}

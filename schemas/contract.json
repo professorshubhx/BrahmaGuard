@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "maxLength": 160,
+          "pattern": "\\S",
+          "title": "Owner",
+          "type": "string"
+        },
+        "required": {
+          "minProperties": 1,
+          "patternProperties": {
+            "\\S": {
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 160
+          },
+          "title": "Required",
+          "type": "object"
+        },
+        "optional": {
+          "patternProperties": {
+            "\\S": {
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 160
+          },
+          "title": "Optional",
+          "type": "object"
+        }
+      },
+      "required": [
+        "owner",
+        "required"
+      ],
+      "title": "Source",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Schema",
+      "type": "integer"
+    },
+    "sources": {
+      "minProperties": 1,
+      "patternProperties": {
+        "\\S": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 160
+      },
+      "title": "Sources",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "sources"
+  ],
+  "title": "Contract",
+  "type": "object"
+}
