@@ -1,6 +1,7 @@
 """Offline assessment command."""
 import argparse
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 from .upgrade import run_matrix
@@ -18,6 +19,7 @@ class Parser(argparse.ArgumentParser):
 
 def main(argv=None):
     parser = Parser(prog="brahmaguard", allow_abbrev=False)
+    parser.add_argument("--version", action="version", version="%(prog)s " + version("brahmaguard"))
     commands = parser.add_subparsers(required=True, dest="command")
     lab = commands.add_parser("export-wazuh", help="Run isolated heartbeat lab", allow_abbrev=False)
     lab.add_argument("--profile", required=True, choices=wazuh.PROFILES)

@@ -11,7 +11,7 @@ This is a fixed test of normalization on synthetic input, not an upgrade certifi
 Install the project per the README. Run from the repository root in PowerShell with a local Docker engine in WSL. Replace kali-linux with your distribution name. Docker needs network access only for the initial pull. Use a new destination on every run.
 
 ~~~powershell
-$bg = "../../work/venv/Scripts/brahmaguard.exe"
+$bg = ".venv/Scripts/brahmaguard.exe"
 $distro = "kali-linux"
 wsl.exe -d $distro --exec docker pull wazuh/wazuh-manager@sha256:f7886406c49da4aa4fe3636f3e9e2d564c8b97c45e72c28d6c73f011114a2290
 & $bg export-wazuh --wsl $distro --profile basic --fixtures examples/heartbeat.txt --out runs/basic
@@ -43,7 +43,7 @@ Default pytest runs use committed snapshots and mocked failure paths. For live v
 ~~~powershell
 $env:BG_LIVE = "1"
 $env:BG_WSL = "kali-linux"
-../../work/venv/Scripts/python.exe -m pytest -q
+.venv/Scripts/python.exe -m pytest -q
 ~~~
 
 Pull both images from the [upgrade guide](upgrade.md) before running the full suite. Six live tests rerun the profiles on both builds and compare metadata and result files byte for byte with the committed examples. The export command returns zero on successful capture. Compatibility verdicts come from compare.

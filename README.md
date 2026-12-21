@@ -1,15 +1,28 @@
-# BrahmaGuard
+# BrahmaGuard 0.1.0
 
-Offline comparison of normalized SIEM test results. Phase 2 adds validated snapshot loading and ID-based pairing to the input models, schemas and synthetic data. Phase 3 adds field comparison, metrics and release decisions. Phase 4 provides an offline CLI and printable HTML and JSON reports. See [architecture](docs/architecture.md).
+BrahmaGuard compares two monitoring snapshots against a field contract. It reports which fixtures stopped parsing, which fields changed type or disappeared, and who owns each source. Review results offline in a printable HTML dashboard or consume the JSON report in CI.
+
+[Installation](docs/install.md) · [Release notes](CHANGELOG.md) · [Wazuh upgrade lab](docs/upgrade.md) · [MIT license](LICENSE)
+
+## Quick start
+
+Extract the source archive and open PowerShell in the folder containing pyproject.toml. Use Python 3.11 or newer.
+
+    python -m venv .venv
+    .venv/Scripts/python.exe -m pip install .
+    .venv/Scripts/brahmaguard.exe --version
+    .venv/Scripts/brahmaguard.exe upgrade-wazuh --out runs/replay
+
+The bundled replay needs no Docker. Expect three version-only passes and exit code 1 because one scenario deliberately removes an optional field. Open runs/replay/remove-region/index.html to inspect the four changes.
 
 ## Compare snapshots from PowerShell
 
 After installation, run the following from the repository root. The output directory must be new for every run.
 
-    ../../work/venv/Scripts/brahmaguard.exe compare --manifest examples/manifest.json --contract examples/contract.json --baseline examples/baseline --candidate examples/fail --fixtures examples/fixtures.jsonl --out runs/demo-001
+    .venv/Scripts/brahmaguard.exe compare --manifest examples/manifest.json --contract examples/contract.json --baseline examples/baseline --candidate examples/fail --fixtures examples/fixtures.jsonl --out runs/demo-001
     $LASTEXITCODE
 
-For a fresh local environment use .venv/Scripts/brahmaguard.exe instead. You can also use python -m brahmaguard.cli with the installed interpreter. Run brahmaguard compare --help for options.
+You can also use python -m brahmaguard.cli with the installed interpreter. Run brahmaguard compare --help for options.
 
 The deliberate type change in examples/fail produces FAIL (2). Use examples/pass for PASS (0), examples/review for REVIEW (1), or examples/incomplete for INCOMPLETE (3). Codes 0 through 2 publish both files. Code 3 writes diagnostics to stderr and publishes no new report. Never interpret a preexisting directory as a fresh result.
 
@@ -17,12 +30,6 @@ Open runs/demo-001/index.html locally. Use Ctrl+P to print or save as PDF. Print
 
 The version 1 JSON report includes generated_at (UTC), tool_version, schema, verdict, exit_code, input hashes, baseline and candidate metadata, overall metrics, by_source and findings. Percentages use 0–100 units. Delta fields use percentage points. Raw event values are omitted. Metadata, owner names, fixture IDs and field names remain visible, so review those labels before sharing.
 
-
-## Run on this workstation
-
-From this repository in PowerShell, use the existing isolated Python environment.
-
-    ../../work/venv/Scripts/python.exe -m pytest -q
 
 ## Fresh development environment
 

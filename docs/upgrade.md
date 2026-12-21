@@ -7,7 +7,7 @@ This matrix compares clean, independent manager containers. It does not install 
 Use the installed BrahmaGuard entry point. The first command replays committed captures without Docker. Live mode creates six disposable containers and preserves the six normalized snapshots under captures/. Each output directory must be new.
 
 ~~~powershell
-$bg = "../../work/venv/Scripts/brahmaguard.exe"
+$bg = ".venv/Scripts/brahmaguard.exe"
 & $bg upgrade-wazuh --out runs/replay
 $distro = "kali-linux"
 wsl.exe -d $distro --exec docker pull wazuh/wazuh-manager@sha256:c14555ff9422b55a36c5e13ecedd84146ba1f583ef1bd78f8528acad9541d169

@@ -1,0 +1,8 @@
+include LICENSE CHANGELOG.md CONTRIBUTING.md SECURITY.md requirements-dev.txt
+graft examples
+graft schemas
+graft docs
+graft tests
+graft tools
+global-exclude *.py[cod]
+prune tests/__pycache__
