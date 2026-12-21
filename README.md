@@ -1,6 +1,6 @@
 # BrahmaGuard
 
-Offline comparison of normalized SIEM test results. Phase 2 adds validated snapshot loading and ID-based pairing to the input models, schemas and synthetic data. The comparison engine and CLI are future milestones. See [architecture](docs/architecture.md).
+Offline comparison of normalized SIEM test results. Phase 2 adds validated snapshot loading and ID-based pairing to the input models, schemas and synthetic data. Phase 3 adds field comparison, metrics and release decisions. The CLI is a future milestone. See [architecture](docs/architecture.md).
 
 ## Run on this workstation
 
@@ -21,7 +21,7 @@ On Linux use python3.11 and .venv/bin/python. The pinned dependencies were teste
 
 ## Example data
 
-[Manifest](examples/manifest.json) maps four synthetic heartbeat IDs to the [contract](examples/contract.json). Compare each folder with examples/baseline. These outcomes are expectations for the future engine. Tests currently verify the underlying data changes.
+[Manifest](examples/manifest.json) maps four synthetic heartbeat IDs to the [contract](examples/contract.json). Compare each folder with examples/baseline. Tests verify the data changes and expected outcomes.
 
 | Candidate | Expected | Evidence |
 |---|---|---|
@@ -60,3 +60,26 @@ The fail example loads successfully because a changed field type is evidence. Th
 All files use UTF-8 and a 25 MiB per-file limit. Each snapshot supports up to 10,000 rows. Both sides must use the same product, mapping and manifest dataset digest. Supplying fixtures verifies the exact file digest. Without that optional argument only the declared digests are checked. Neither method proves lab execution. Inputs.hashes records the files read.
 
 InputError exposes file, line (when known), reason, verdict and exit_code. Labels use logical filenames so diagnostics do not echo private paths or record contents. Fix the first reported issue and run again. The loader does not modify source files.
+
+## Phase 3 comparison API
+
+Continue from the input example above. No CLI or report renderer is required.
+
+```python
+from brahmaguard.compare import compare
+
+result = compare(inputs)
+print(result.verdict, result.exit_code)
+print(result.overall.compliant_delta_pp)
+for finding in result.findings:
+    print(finding.id, finding.key, finding.baseline, finding.candidate, finding.severity)
+```
+
+For the fail example expect FAIL, code 2, a drop of 25 percentage points, and one duration_ms change from integer to string on hb-01. Findings use type and presence labels only. Fields are compared by literal key. Changes between valid values of the same type are outside scope.
+
+- FAIL (2) takes precedence for a newly unparsed row or a previously valid required field becoming invalid.
+- REVIEW (1) covers persistent failures, remaining contract violations and lost or changed optional fields. A corrected invalid field is informational.
+- PASS (0) allows improvements and valid optional additions. No finding offsets another.
+- INCOMPLETE (3) raises InputError instead of returning metrics. Always start with load_inputs and leave validated inputs unchanged.
+
+Overall and per-source rates use all expected fixtures as the denominator. Percentage point differences are candidate minus baseline. Compliance requires parsing and all required and present optional fields to be valid. A lost optional field may therefore require review even at 100% compliance. Issues count REVIEW and FAIL findings. Affected fixtures count each such row once. Results are sorted by source, fixture ID and field. The assessment describes only the supplied fixtures and does not authorize deployment.
