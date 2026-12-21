@@ -106,3 +106,7 @@ For the fail example expect FAIL, code 2, a drop of 25 percentage points, and on
 - INCOMPLETE (3) raises InputError instead of returning metrics. Always start with load_inputs and leave validated inputs unchanged.
 
 Overall and per-source rates use all expected fixtures as the denominator. Percentage point differences are candidate minus baseline. Compliance requires parsing and all required and present optional fields to be valid. A lost optional field may therefore require review even at 100% compliance. Issues count REVIEW and FAIL findings. Affected fixtures count each such row once. Results are sorted by source, fixture ID and field. The assessment describes only the supplied fixtures and does not authorize deployment.
+
+## Industry pilot
+
+Use the [10-day validation plan](docs/pilot.md) and [review scorecard](docs/pilot-scorecard.csv) to compare manual and assisted reviews on synthetic data.
