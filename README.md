@@ -1,6 +1,22 @@
 # BrahmaGuard
 
-Offline comparison of normalized SIEM test results. Phase 2 adds validated snapshot loading and ID-based pairing to the input models, schemas and synthetic data. Phase 3 adds field comparison, metrics and release decisions. The CLI is a future milestone. See [architecture](docs/architecture.md).
+Offline comparison of normalized SIEM test results. Phase 2 adds validated snapshot loading and ID-based pairing to the input models, schemas and synthetic data. Phase 3 adds field comparison, metrics and release decisions. Phase 4 provides an offline CLI and printable HTML and JSON reports. See [architecture](docs/architecture.md).
+
+## Compare snapshots from PowerShell
+
+After installation, run the following from the repository root. The output directory must be new for every run.
+
+    ../../work/venv/Scripts/brahmaguard.exe compare --manifest examples/manifest.json --contract examples/contract.json --baseline examples/baseline --candidate examples/fail --fixtures examples/fixtures.jsonl --out runs/demo-001
+    $LASTEXITCODE
+
+For a fresh local environment use .venv/Scripts/brahmaguard.exe instead. You can also use python -m brahmaguard.cli with the installed interpreter. Run brahmaguard compare --help for options.
+
+The deliberate type change in examples/fail produces FAIL (2). Use examples/pass for PASS (0), examples/review for REVIEW (1), or examples/incomplete for INCOMPLETE (3). Codes 0 through 2 publish both files. Code 3 writes diagnostics to stderr and publishes no new report. Never interpret a preexisting directory as a fresh result.
+
+Open runs/demo-001/index.html locally. Use Ctrl+P to print or save as PDF. Print styles hide navigation and retain all findings. No browser, network service or PDF dependency is required to generate the HTML and JSON.
+
+The version 1 JSON report includes generated_at (UTC), tool_version, schema, verdict, exit_code, input hashes, baseline and candidate metadata, overall metrics, by_source and findings. Percentages use 0–100 units. Delta fields use percentage points. Raw event values are omitted. Metadata, owner names, fixture IDs and field names remain visible, so review those labels before sharing.
+
 
 ## Run on this workstation
 

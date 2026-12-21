@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{{ verdict }} · BrahmaGuard assessment</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#162944;font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:0 4%}
+nav{background:#10243b;color:white}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:17px}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.7px}
+svg{vertical-align:middle;margin-right:8px}
+nav a{color:#9de8db;margin-left:18px}
+main{padding-block:26px}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-1px}
+h2{font-size:18px;margin:24px 0 10px}
+small,footer,.muted{color:#51657a;font-size:13px}
+.eyebrow,th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.PASS,.INFO{--ink:#006854;--wash:#dcf6ee}
+.REVIEW{--ink:#895000;--wash:#fff1cf}
+.FAIL{--ink:#af2939;--wash:#ffe9ec}
+.box{border:1px solid #dbe2ea;background:white;border-radius:12px;padding:18px}
+.hero{margin:18px 0 12px;border-left:5px solid var(--ink)}
+.badge{display:inline-block;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:700;background:var(--wash);color:var(--ink)}
+.hero .badge{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid b{display:block;font-size:26px;letter-spacing:-.6px}
+.track{background:#e4eaf0;height:6px;border-radius:5px;margin-top:12px}
+.track div{background:#087d78;height:100%;border-radius:5px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+th,td{padding:11px 8px;border-bottom:1px solid #e1e7ee;vertical-align:top}
+th{color:#526579}
+tr:last-child td{border:0}
+.table{padding:4px 10px}
+.finding{margin-bottom:9px}
+.finding p{margin-top:7px}
+code{font-size:13px;color:#124e72}
+footer{border-top:1px solid #ced9e4;padding-top:15px;margin-top:22px}
+@media screen and (max-width:750px){
+.grid{grid-template-columns:1fr 1fr;gap:6px}.box{padding:12px}
+.grid b{font-size:21px}header a{margin:0 14px 0 0}
+table,tbody,tr,td{display:block;width:100%}thead{display:none}
+td:before{content:attr(data-title);display:block;color:#51657a;font-size:12px}
+tr{margin-bottom:16px}h1{font-size:25px}}
+@page{margin:13mm}
+@media print{
+body{background:white;font:10pt/1.35 Arial;color:#111}
+main,header{padding:0;max-width:none}
+nav{color:#111;background:white;border-bottom:1pt solid #444;margin-bottom:10pt}
+nav div:last-child,svg,.track{display:none}
+h1{font-size:18pt}h2{font-size:12pt;margin:12pt 0 5pt;break-after:avoid}
+.box,th,td{padding:6pt}.grid{gap:4pt}.grid b{font-size:14pt}
+small,.muted,footer,code{font-size:9pt;color:#222}
+.badge{color:#111;background:white;border:1px solid}
+article,tr,.grid,.hero,footer{break-inside:avoid}
+thead{display:table-header-group}.hero{margin:8pt 0}
+}
+</style>
+<body class="{{ verdict }}">
+<nav><header>
+<div class="logo"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#5be0c3" d="M14 1 27 6v8q0 10-13 17Q1 24 1 14V6Z"/><path stroke="#10243b" stroke-width="3" fill="none" d="m7 15 5 5 9-10"/></svg>BrahmaGuard</div>
+<div><a href="#sources">Sources</a><a href="#findings">Findings</a><a href="report.json">JSON report</a></div>
+</header></nav>
+<main>
+<div class="row"><h1>Compatibility assessment</h1><small>{{ generated_at[:10] }} · {{ generated_at[11:19] }} UTC</small></div>
+<section class="box hero">
+<div class="row"><span class="badge">{{ verdict }}</span>
+<b>{{ {'PASS':'No outstanding issues in the supplied fixtures.','FAIL':'Resolve new regressions before approval.','REVIEW':'Review the flagged changes with the source owners.'}[verdict] }}</b></div>
+<p style="margin-top:12px">{{ baseline.product }} · {{ baseline.build }} / {{ baseline.configuration }} &rarr; {{ candidate.build }} / {{ candidate.configuration }}</p>
+<small>Capture · {{ baseline.capture }} &rarr; {{ candidate.capture }} &nbsp; · &nbsp; Mapping · {{ baseline.mapping }}</small>
+</section>
+<div class="grid">
+{% for key,title in [('parsed','Parsed'),('compliant','Compliant')] %}
+<div class="box"><span class="eyebrow">{{ title }}</span>
+<b>{{ '%.2f'|format(overall.candidate[key+'_pct']) }}%</b>
+<small>{{ '%+.2f'|format(overall[key+'_delta_pp']) }} pp vs baseline</small>
+<div class="track"><div style="width:{{ overall.candidate[key+'_pct'] }}%"></div></div></div>
+{% endfor %}
+<div class="box"><span class="eyebrow">Affected fixtures</span><b>{{ overall.affected_fixtures }} / {{ overall.candidate.expected }}</b><small>With open issues</small></div>
+<div class="box"><span class="eyebrow">Open issues</span><b>{{ overall.issues }}</b><small>{{ findings|length - overall.issues }} informational</small></div>
+</div>
+<h2 id="sources">Source comparison</h2>
+<div class="box table"><table>
+<thead><tr><th>Source</th><th>Parsed</th><th>Compliant</th><th>Change (pp)</th><th>Affected</th><th>Issues</th></tr></thead><tbody>
+{% for m in by_source + [overall] %}
+<tr><td data-title="Source"><strong>{{ m.source or 'Overall' }}</strong></td>
+{% for k in ['parsed','compliant'] %}
+<td data-title="{{ k|capitalize }}">{{ m.baseline[k] }} → {{ m.candidate[k] }}</td>
+{% endfor %}
+<td data-title="Compliance change (pp)">{{ '%+.2f'|format(m.compliant_delta_pp) }}</td>
+<td data-title="Affected">{{ m.affected_fixtures }} / {{ m.candidate.expected }}</td>
+<td data-title="Issues">{{ m.issues }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<small>Counts show baseline → candidate. Change measures compliance in percentage points (pp).</small>
+{% for heading, records in [('Open findings', findings|rejectattr('severity','equalto','INFO')|list), ('Improvements and additions', findings|selectattr('severity','equalto','INFO')|list)] %}
+{% if records or loop.first %}
+<h2 {% if loop.first %}id="findings"{% endif %}>{{ heading }} · {{ records|length }}</h2>
+{% for f in records %}
+<article class="box finding {{ f.severity }}">
+<div class="row"><div><span class="badge">{{ f.severity }}</span> <strong>{{ f.key or 'Parsing' }}</strong> · {{ f.reason }} · {{ f.disposition }}</div><small>{{ f.source }} / {{ f.id }}</small></div>
+<p>Baseline <code>{{ f.baseline }}</code> → Candidate <code>{{ f.candidate }}</code> · Expected <code>{{ f.expected }}</code></p>
+<p class="muted">Owner · {{ f.owner }}{% if f.severity != 'INFO' %} &nbsp; / &nbsp; {{ 'Check parsing and repeat the capture.' if not f.key else 'Verify the mapping and repeat the test.' }}{% endif %}</p>
+</article>
+{% else %}<p class="box">No unresolved changes in this sample.</p>{% endfor %}
+{% endif %}
+{% endfor %}
+<footer>Only the supplied fixtures and declared field types were assessed. A passing result does not authorize deployment.
+<br>Fixture digest {{ 'verified against file' if 'fixtures.jsonl' in hashes else 'matched on declarations only' }} · BrahmaGuard {{ tool_version }} · Schema {{ schema }}</footer>
+</main></body></html>

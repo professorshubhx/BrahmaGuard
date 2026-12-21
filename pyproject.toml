@@ -13,3 +13,9 @@ dev = ["pytest>=8,<10"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.scripts]
+brahmaguard = "brahmaguard.cli:main"
+
+[tool.setuptools.package-data]
+brahmaguard = ["templates/*.html"]
