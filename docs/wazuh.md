@@ -46,4 +46,4 @@ $env:BG_WSL = "kali-linux"
 ../../work/venv/Scripts/python.exe -m pytest -q
 ~~~
 
-Three live tests rerun the profiles and compare metadata and result files byte for byte with the committed examples. The export command returns zero on successful capture. Compatibility verdicts come from compare.
+Pull both images from the [upgrade guide](upgrade.md) before running the full suite. Six live tests rerun the profiles on both builds and compare metadata and result files byte for byte with the committed examples. The export command returns zero on successful capture. Compatibility verdicts come from compare.

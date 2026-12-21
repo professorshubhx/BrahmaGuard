@@ -9,20 +9,24 @@ from tempfile import TemporaryDirectory
 from ..models import Metadata, Result
 from .canonical import InputError, read_bytes
 
-IMAGE = "wazuh/wazuh-manager@sha256:f7886406c49da4aa4fe3636f3e9e2d564c8b97c45e72c28d6c73f011114a2290"
+DEFAULT = "4.14.12"
+IMAGES = {
+    "4.13.1": "wazuh/wazuh-manager@sha256:c14555ff9422b55a36c5e13ecedd84146ba1f583ef1bd78f8528acad9541d169",
+    DEFAULT: "wazuh/wazuh-manager@sha256:f7886406c49da4aa4fe3636f3e9e2d564c8b97c45e72c28d6c73f011114a2290",
+}
 JSON = "432e0afe09852a8ebe170850c49ba8f65f37c806428658106bf0ddb63f6f7156"
 TEXT = "e63af6b6da8d3ae378cbf41719402e29c07037a8f741cd6caf48ecee3ad76e5c"
 PROFILES = {"json": JSON, "basic": TEXT, "extended": TEXT}
 
 
-def capture(profile, data, distro):
+def capture(profile, data, distro, build):
     script = files("brahmaguard.adapters").joinpath("lab.sh").read_text(encoding="utf8")
     prefix = ["wsl.exe", "-d", distro, "--exec"] if distro else []
     cmd = prefix + [
         "docker", "run", "--rm", "--pull=never", "--network=none", "-i",
         "--memory=1536m", "--pids-limit=256", "--cpus=2", "--security-opt=no-new-privileges",
-        "--entrypoint", "/usr/bin/timeout", IMAGE, "60", "/bin/bash", "-c", script,
-        "lab", profile,
+        "--entrypoint", "/usr/bin/timeout", IMAGES[build], "60", "/bin/bash", "-c", script,
+        "lab", profile, build,
     ]
     try:
         return subprocess.run(cmd, input=data, capture_output=True, check=True,
@@ -58,15 +62,18 @@ def normalize(raw, profile):
     return records
 
 
-def export(profile: str, fixtures: Path, out: Path, distro: str | None = None):
+def export(profile: str, fixtures: Path, out: Path, distro: str | None = None,
+           build: str = DEFAULT):
+    if build not in IMAGES:
+        raise InputError("wazuh", "unsupported manager build")
     if os.path.lexists(out):
         raise InputError("output", "destination exists")
     hashes = {}
     data = read_bytes(fixtures, "fixtures", hashes)
     if hashes["fixtures"] != PROFILES[profile]:
         raise InputError("fixtures", "expected matching bundled heartbeat file with LF endings")
-    records = normalize(capture(profile, data, distro), profile)
-    meta = Metadata(schema=1, product="Wazuh", build="4.14.12", configuration=profile,
+    records = normalize(capture(profile, data, distro, build), profile)
+    meta = Metadata(schema=1, product="Wazuh", build=build, configuration=profile,
                     mapping="heartbeat-logtest-v1", dataset_sha256=hashes["fixtures"],
                     capture="logtest / synthetic fixtures", space="isolated Docker")
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -3,6 +3,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .upgrade import run_matrix
 from .adapters import wazuh
 from .compare import compare
 from .pairing import InputError, load_inputs
@@ -22,7 +23,13 @@ def main(argv=None):
     lab.add_argument("--profile", required=True, choices=wazuh.PROFILES)
     lab.add_argument("--fixtures", required=True, type=Path)
     lab.add_argument("--out", required=True, type=Path)
+    lab.add_argument("--build", choices=wazuh.IMAGES, default=wazuh.DEFAULT)
     lab.add_argument("--wsl", help="Windows only. WSL distribution with Docker")
+    matrix = commands.add_parser("upgrade-wazuh", help="Assess 4.13.1 to 4.14.12", allow_abbrev=False)
+    matrix.add_argument("--examples", type=Path, default=Path("examples"))
+    matrix.add_argument("--out", required=True, type=Path)
+    matrix.add_argument("--live", action="store_true", help="Capture six fresh snapshots")
+    matrix.add_argument("--wsl", help="WSL distribution for live Docker runs")
     cmd = commands.add_parser(
         "compare", help="Compare canonical snapshots", allow_abbrev=False)
     for name, help_text in (
@@ -36,9 +43,16 @@ def main(argv=None):
     cmd.add_argument("--fixtures", type=Path, help="Verify fixture bytes against the manifest")
     args = parser.parse_args(argv)
     try:
+        if args.command == "upgrade-wazuh":
+            summary = run_matrix(args.examples, args.out, args.live, args.wsl)
+            for row in summary["scenarios"]:
+                kind = "version + configuration" if row["configuration_changed"] else "version only"
+                print(f"{row['verdict']} | {row['scenario']} | {kind} | issues {row['issues']}")
+            print(f"{summary['mode']} reports in {args.out}")
+            return summary["exit_code"]
         if args.command == "export-wazuh":
-            wazuh.export(args.profile, args.fixtures, args.out, args.wsl)
-            print(f"Exported Wazuh 4.14.12 {args.profile} snapshot to {args.out}")
+            wazuh.export(args.profile, args.fixtures, args.out, args.wsl, args.build)
+            print(f"Exported Wazuh {args.build} {args.profile} snapshot to {args.out}")
             return 0
         inputs = load_inputs(args.manifest, args.contract, args.baseline,
                              args.candidate, fixtures=args.fixtures)

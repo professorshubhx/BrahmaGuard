@@ -19,7 +19,7 @@ EOF
 fi
 bin/wazuh-db </dev/null >&2
 bin/wazuh-analysisd </dev/null >&2
-bin/wazuh-logtest -V 2>&1 | grep -q "Wazuh v4[.]14[.]12 "
+bin/wazuh-logtest -V 2>&1 | grep -Fq "Wazuh v$2 "
 export PYTHONPATH=framework/scripts
 framework/python/bin/python3 -c '
 import sys, json, time

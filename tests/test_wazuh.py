@@ -83,9 +83,11 @@ def test_container_failure(monkeypatch, tmp_path, capsys):
 
 @pytest.mark.skipif(os.getenv("BG_LIVE") != "1", reason="set BG_LIVE=1 for isolated Wazuh")
 @pytest.mark.parametrize("profile", ["basic", "extended", "json"])
-def test_live_export(tmp_path, profile):
+@pytest.mark.parametrize("build", wazuh.IMAGES)
+def test_live_export(tmp_path, profile, build):
     path = BASE / ("fixtures.jsonl" if profile == "json" else "heartbeat.txt")
     dest = tmp_path / profile
-    wazuh.export(profile, path, dest, os.getenv("BG_WSL"))
+    wazuh.export(profile, path, dest, os.getenv("BG_WSL"), build)
+    reference = LAB if build == wazuh.DEFAULT else LAB / build
     for name in ("meta.json", "results.jsonl"):
-        assert (dest / name).read_bytes() == (LAB / profile / name).read_bytes()
+        assert (dest / name).read_bytes() == (reference / profile / name).read_bytes()

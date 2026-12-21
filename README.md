@@ -50,7 +50,7 @@ Run python tools/generate.py with the environment interpreter to overwrite gener
 
 ## Wazuh 4.14.12 lab
 
-See the [export and replay guide](docs/wazuh.md) for the isolated Docker workflow and real manager snapshots from synthetic heartbeats. The two decoder configurations were tested on one build. Cross-version upgrades remain unverified.
+See the [export and replay guide](docs/wazuh.md) for the isolated Docker workflow and real manager snapshots from synthetic heartbeats. The [4.13.1 to 4.14.12 upgrade matrix](docs/upgrade.md) covers three version-only comparisons and two configuration changes. Run brahmaguard upgrade-wazuh --out runs/replay to replay the captured results.
 
 ## Phase 2 input API
 
