@@ -67,7 +67,8 @@ def test_incompatible(root, file, key, value):
     (b'{"id":"hb-02","status":"parsed","fields":{"duration_ms":NaN}}', "invalid"),
     (b'{"id":"hb-02","status":"parsed","fields":{"duration_ms":1e999}}', "invalid"),
     (b'{"PRIVATE":"PRIVATE"}', "invalid"),
-    (b"["*2000, "nested"),
+    # CPython can hit the recursion limit or the missing closing bracket first.
+    (b"["*2000, "malformed JSON|excessively nested JSON"),
 ])
 def test_bad_row(root, raw, reason):
     path = root / "pass/results.jsonl"
@@ -111,3 +112,14 @@ def test_limits(root, monkeypatch):
     monkeypatch.setattr(canonical, "MAX_BYTES", 10)
     with pytest.raises(InputError, match="size limit"):
         run(root)
+
+
+def test_recursion_error_has_safe_diagnostic(monkeypatch):
+    def exceed_limit(*args, **kwargs):
+        raise RecursionError("private input")
+
+    monkeypatch.setattr(canonical.json, "loads", exceed_limit)
+    with pytest.raises(InputError, match="excessively nested JSON") as exc:
+        canonical.parse(b"[]", canonical.Result, "results.jsonl", 2)
+    assert exc.value.line == 2
+    assert "private input" not in str(exc.value)
