@@ -2,31 +2,61 @@
 
 BrahmaGuard compares two monitoring snapshots against a field contract. It reports which fixtures stopped parsing, which fields changed type or disappeared, and who owns each source. Review results offline in a printable HTML dashboard or consume the JSON report in CI.
 
-[Installation](docs/install.md) · [Release notes](CHANGELOG.md) · [Wazuh upgrade lab](docs/upgrade.md) · [MIT license](LICENSE)
+[How to use](#how-to-use) · [Installation](docs/install.md) · [Release notes](CHANGELOG.md) · [Wazuh upgrade lab](docs/upgrade.md) · [MIT license](LICENSE)
 
-## Quick start
+## Dashboard preview
 
-Extract the source archive and open PowerShell in the folder containing pyproject.toml. Use Python 3.11 or newer.
+All four sample events parsed successfully, but one changed the type of `duration_ms` from integer to string. BrahmaGuard flags the affected event and shows who owns the field.
 
-    python -m venv .venv
-    .venv/Scripts/python.exe -m pip install .
-    .venv/Scripts/brahmaguard.exe --version
-    .venv/Scripts/brahmaguard.exe upgrade-wazuh --out runs/replay
+![BrahmaGuard report showing 100% parsed, 75% compliant and a duration_ms type change on hb-01](docs/images/assessment.png)
 
-The bundled replay needs no Docker. Expect three version-only passes and exit code 1 because one scenario deliberately removes an optional field. Open runs/replay/remove-region/index.html to inspect the four changes.
+## How to use
 
-## Compare snapshots from PowerShell
+Reproduce the screenshot with Python 3.11 or newer and the bundled synthetic data. This demo runs offline after installation. No Docker or Wazuh server is required.
 
-After installation, run the following from the repository root. The output directory must be new for every run.
+### 1. Install BrahmaGuard
 
-    .venv/Scripts/brahmaguard.exe compare --manifest examples/manifest.json --contract examples/contract.json --baseline examples/baseline --candidate examples/fail --fixtures examples/fixtures.jsonl --out runs/demo-001
-    $LASTEXITCODE
+```sh
+git clone https://github.com/professorshubhx/BrahmaGuard.git
+cd BrahmaGuard
+python -m venv .venv
+```
 
-You can also use python -m brahmaguard.cli with the installed interpreter. Run brahmaguard compare --help for options.
+On Linux or macOS, use `python3` to create the environment. Activate it with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash or Zsh. Then run the following commands from the repository root.
 
-The deliberate type change in examples/fail produces FAIL (2). Use examples/pass for PASS (0), examples/review for REVIEW (1), or examples/incomplete for INCOMPLETE (3). Codes 0 through 2 publish both files. Code 3 writes diagnostics to stderr and publishes no new report. Never interpret a preexisting directory as a fresh result.
+```sh
+python -m pip install .
+brahmaguard --version
+```
 
-Open runs/demo-001/index.html locally. Use Ctrl+P to print or save as PDF. Print styles hide navigation and retain all findings. No browser, network service or PDF dependency is required to generate the HTML and JSON.
+### 2. Compare two snapshots
+
+```sh
+brahmaguard compare --manifest examples/manifest.json --contract examples/contract.json --baseline examples/baseline --candidate examples/fail --fixtures examples/fixtures.jsonl --out runs/demo
+```
+
+**Expect FAIL (exit code 2).** The sample intentionally changes a required field. Use a fresh output directory for each run.
+
+### 3. Read the report
+
+Open `runs/demo/index.html` in your browser. Under **Open findings**, locate `hb-01` and compare the baseline and candidate types. Use **Ctrl+P** or **Cmd+P** to save a PDF. For automation, read `runs/demo/report.json`.
+
+Try another candidate by replacing `examples/fail` and changing `--out` to a new folder.
+
+| Candidate | Verdict | What to look for |
+|---|---|---|
+| `examples/pass` | PASS (0) | Same records in a different order |
+| `examples/review` | REVIEW (1) | Optional region field removed |
+| `examples/fail` | FAIL (2) | Required field changed type |
+| `examples/incomplete` | INCOMPLETE (3) | Missing record. Diagnostics only, no report |
+
+### 4. Replay a Wazuh upgrade
+
+```sh
+brahmaguard upgrade-wazuh --out runs/replay
+```
+
+The three version-only comparisons pass. One scenario deliberately removes an optional field, so the combined replay returns REVIEW (1). Open `runs/replay/remove-region/index.html` to inspect the four changes.
 
 The version 1 JSON report includes generated_at (UTC), tool_version, schema, verdict, exit_code, input hashes, baseline and candidate metadata, overall metrics, by_source and findings. Percentages use 0–100 units. Delta fields use percentage points. Raw event values are omitted. Metadata, owner names, fixture IDs and field names remain visible, so review those labels before sharing.
 
